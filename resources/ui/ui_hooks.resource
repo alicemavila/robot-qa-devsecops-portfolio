@@ -10,13 +10,14 @@ Setup UI Suite
     [Documentation]    Initializes environment, API session for seeding, and Playwright browser.
     Setup API Suite
     New Browser    browser=${BROWSER}    headless=${HEADLESS}
-    Set Browser Timeout    ${TIMEOUT}
+    Set Browser Timeout    30s
     Register Keyword To Run On Failure    Capture UI Failure Evidence
 
 Setup UI Test
     [Documentation]    Opens a fresh isolated browser context and page for each test.
     New Context    viewport={'width': 1280, 'height': 800}
     New Page    ${UI_BASE_URL}
+    Wait For Load State    networkidle    timeout=30s
 
 Teardown UI Test
     [Documentation]    Captures an evidence screenshot and closes the browser context after each test.
