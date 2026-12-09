@@ -1,0 +1,12 @@
+robotframework>=7.1.1
+robotframework-browser>=19.1.1
+robotframework-requests>=0.9.7
+robotframework-jsonlibrary>=0.5
+jsonschema>=4.23.0
+Faker>=33.1.0
+python-dotenv>=1.0.1
+PyYAML>=6.0.2
+robotframework-robocop>=5.7.0
+robotframework-tidy>=4.14.0
+bandit>=1.8.0
+pip-audit>=2.7.3

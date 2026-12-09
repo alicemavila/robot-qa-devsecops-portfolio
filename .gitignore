@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Robot Framework outputs & evidences
+results/
+log.html
+report.html
+output.xml
+xunit.xml
+browser/
+playwright-report/
+test-results/
+playwright-debug.log
+*.png
+*.webm
+*.zip
+
+# Linter cache
+.robocop_cache/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

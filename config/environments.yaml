@@ -1,0 +1,7 @@
+default:
+  ui_base_url: "https://practicesoftwaretesting.com"
+  api_base_url: "https://api.practicesoftwaretesting.com"
+  browser: "chromium"
+  headless: true
+  timeout: "15s"
+  api_timeout: 15

@@ -1,0 +1,25 @@
+[project]
+name = "robot-qa-devsecops-portfolio"
+version = "1.0.0"
+description = "Robot Framework QA & DevSecOps Test Automation Portfolio for Practice Software Testing"
+requires-python = ">=3.12"
+
+[tool.bandit]
+exclude_dirs = [".venv", "venv", "results", "browser"]
+skips = []
+
+[tool.robotidy]
+line_length = 120
+spacecount = 4
+
+[tool.robocop.lint]
+ignore = [
+    "DEPR05",
+    "DEPR06",
+    "LEN03",
+    "LEN04",
+    "LEN06",
+    "LEN08",
+    "TAG05",
+    "VAR05",
+]

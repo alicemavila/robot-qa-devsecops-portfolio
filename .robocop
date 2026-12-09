@@ -1,0 +1,7 @@
+--configure line-too-long:line_length:120
+--configure too-many-calls-in-keyword:max_calls:15
+--configure too-many-calls-in-test-case:max_calls:15
+--configure too-long-keyword:max_len:45
+--configure too-long-test-case:max_len:40
+--exclude file-wide-empty-line
+--reports all

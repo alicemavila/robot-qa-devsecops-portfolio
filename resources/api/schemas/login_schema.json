@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LoginResponse",
+  "type": "object",
+  "required": ["access_token", "token_type", "expires_in"],
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "minLength": 10
+    },
+    "token_type": {
+      "type": "string",
+      "enum": ["bearer", "Bearer"]
+    },
+    "expires_in": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "additionalProperties": true
+}
