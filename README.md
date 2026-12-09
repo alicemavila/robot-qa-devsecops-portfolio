@@ -18,14 +18,15 @@ A production-grade test automation suite built with **Robot Framework (Python 3.
                   /          \    Chained API workflows (User -> Auth -> Cart -> Invoice)
                  /------------\
                 /              \  API & Contract (tests/api/)
-               /________________\ Functional, Negative, Security & JSON Schema
+               /________________\ Functional, Negative, OWASP BOLA/IDOR & JSON Schema
 ```
 
-### Design Patterns
-- **Page Object Model (POM)** in `resources/ui/pages/` and `resources/ui/components/` — all locators and UI interactions are encapsulated away from test cases.
+### Engineering & Design Patterns
+- **Page Object Model (POM)** in `resources/ui/pages/` and `resources/ui/components/` — all locators and UI interactions are encapsulated away from test cases, relying strictly on Playwright auto-waiting and explicit element states (zero fixed `Sleep`).
 - **Service Object Pattern** in `resources/api/` — HTTP requests, Bearer token handling, and JSON Schema contract validation are isolated in reusable service resources.
-- **API Seeding** — E2E tests register and authenticate fresh users via API before opening the browser, eliminating dependency on pre-existing database state.
-- **Dynamic Test Data** — `FakerLibrary` generates isolated user credentials and addresses per test execution.
+- **API Seeding** — E2E tests register and authenticate fresh users via API before opening the browser, eliminating flakiness and dependency on shared database state.
+- **Dynamic Test Data** — Python `Faker` generates isolated user credentials and addresses per test execution.
+- **Log Sanitization** — Sensitive authentication calls wrap payloads and `Authorization` headers in `TRY ... FINALLY` blocks with `Set Log Level NONE` to prevent credential leakage in CI artifacts.
 
 ---
 
@@ -39,7 +40,8 @@ robot-qa-devsecops-portfolio/
 │   └── environments.yaml            # Base URLs, timeouts, browser flags
 ├── resources/
 │   ├── common/
-│   │   ├── hooks.resource           # Suite/Test Setup & Teardown, failure screenshots
+│   │   ├── hooks.resource           # API/Suite setup & teardown
+│   │   ├── ui_hooks.resource        # Browser lifecycle & PASS/FAIL screenshot capture
 │   │   └── faker_data.resource      # Dynamic Faker data generators
 │   ├── api/
 │   │   ├── auth_service.resource    # Auth & user service keywords
@@ -50,67 +52,86 @@ robot-qa-devsecops-portfolio/
 │       ├── components/              # Shared UI components (navbar)
 │       └── pages/                   # Page Objects (login, catalog, checkout)
 ├── tests/
-│   ├── api/                         # API functional, negative, security & contract tests
-│   ├── integration/                 # Chained API service integration tests
-│   └── e2e/                         # End-to-End UI tests with API seeding
+│   ├── api/                         # API functional, negative, BOLA/IDOR & contract tests (10 tests)
+│   ├── integration/                 # Chained API service & cart persistence tests (2 tests)
+│   └── e2e/                         # End-to-End UI tests with API seeding & route guards (4 tests)
 ├── .env.example                     # Environment variables template
-├── .robocop                         # Strict Robot Framework lint rules
-├── pyproject.toml                   # Bandit & Robotidy configuration
-└── requirements.txt                 # Pinned Python dependencies
+├── .gitignore                       # Ignores .env, .venv/, results/, caches
+├── pyproject.toml                   # Robocop 9.5+, Robotidy & Bandit configuration
+└── requirements.txt                 # Python dependencies
 ```
 
 ---
 
 ## Local Setup
 
-1. **Create and activate a virtual environment (Python 3.12+):**
-   ```bash
-   python -m venv .venv
-   # Windows (PowerShell)
-   .\.venv\Scripts\Activate.ps1
-   # Linux/macOS
-   source .venv/bin/activate
-   ```
+### Prerequisites
+- **Python 3.12+**
+- **Node.js (LTS / 20+)** — required by `robotframework-browser` to run Playwright's Node backend.
 
-2. **Install dependencies and initialize Playwright:**
-   ```bash
-   pip install -r requirements.txt
-   rfbrowser init chromium
-   ```
+### Installation
+Create and activate a virtual environment:
 
-3. **Configure environment variables (optional):**
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+python -m venv .venv
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+# Linux/macOS
+source .venv/bin/activate
+```
+
+Install dependencies and initialize Playwright Chromium:
+
+```bash
+pip install -r requirements.txt
+rfbrowser init chromium
+```
+
+Configure environment variables (optional):
+
+```bash
+cp .env.example .env
+```
 
 ---
 
-## Running Tests
+## Running Tests & Quality Gates
 
-- **Run all tests:**
-  ```bash
-  robot --outputdir results tests/
-  ```
-- **Run API & Contract tests:**
-  ```bash
-  robot --outputdir results -i api tests/
-  ```
-- **Run Integration tests:**
-  ```bash
-  robot --outputdir results -i integration tests/
-  ```
-- **Run E2E UI tests (headless by default):**
-  ```bash
-  robot --outputdir results -i e2e tests/
-  ```
-- **Run E2E UI tests in headed mode:**
-  ```bash
-  robot --outputdir results -v HEADLESS:False -i e2e tests/
-  ```
-- **Run Smoke suite:**
-  ```bash
-  robot --outputdir results -i smoke tests/
-  ```
+Run Robot Framework linter:
+
+```bash
+robocop check resources/ tests/
+```
+
+Run all test suites (16 tests):
+
+```bash
+robot --outputdir results tests/
+```
+
+Run API & Contract tests (10 tests):
+
+```bash
+robot --outputdir results/api -i api tests/
+```
+
+Run Integration tests (2 tests):
+
+```bash
+robot --outputdir results/integration -i integration tests/
+```
+
+Run E2E UI tests (4 tests, headless by default):
+
+```bash
+robot --outputdir results/e2e -i e2e tests/
+```
+
+Run E2E UI tests in headed mode:
+
+```bash
+robot --outputdir results/e2e -v HEADLESS:False -i e2e tests/
+```
 
 ---
 
@@ -118,9 +139,9 @@ robot-qa-devsecops-portfolio/
 
 The GitHub Actions pipeline (`.github/workflows/qa-devsecops-pipeline.yml`) enforces Shift-Left Security and Quality Gates before any test execution:
 
-1. **Secret Scanning (`gitleaks`)**: Prevents accidental commits of tokens, passwords, or API keys.
-2. **Robot Framework Linter (`robocop`)**: Enforces strict coding standards, keyword length, and structure.
-3. **Python SAST (`bandit`)**: Scans Python configurations and helpers for security anti-patterns.
-4. **Dependency SCA (`pip-audit`)**: Audits `requirements.txt` against known CVEs.
-5. **Fail-Fast Execution**: Runs fast `api` and `integration` layers before `e2e` browser tests.
-6. **Audit Artifacts**: Always uploads `log.html`, `report.html`, `output.xml`, and failure screenshots.
+- **Secret Scanning (`gitleaks`)**: Prevents accidental commits of tokens, passwords, or API keys.
+- **Robot Framework Linter (`robocop`)**: Enforces strict coding standards, modern Robot 7 syntax, and structural rules via `pyproject.toml`.
+- **Python SAST (`bandit`)**: Scans Python helpers and configurations for security anti-patterns.
+- **Dependency SCA (`pip-audit`)**: Audits `requirements.txt` against known CVEs.
+- **Fail-Fast Execution**: Runs fast `api` and `integration` layers before `e2e` browser tests.
+- **Audit Artifacts**: Always uploads `log.html`, `report.html`, `output.xml`, and E2E screenshots (`results/e2e/browser/screenshot/`).
