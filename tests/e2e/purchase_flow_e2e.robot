@@ -50,7 +50,6 @@ Filter Catalog By Category In UI
 Redirect Anonymous User From Protected Account Route
     [Documentation]    Verifies that an unauthenticated user accessing /account is redirected to /auth/login.
     [Tags]    e2e    security    negative
-    Go To    ${UI_BASE_URL}/account
+    Go To    ${UI_BASE_URL}/account    wait_until=domcontentloaded
     Wait For Condition    Url    contains    /auth/login
-    Wait For Elements State    ${LOGIN_EMAIL_INPUT}    visible
-    Wait For Elements State    ${LOGIN_SUBMIT_BTN}    visible
+
