@@ -17,6 +17,11 @@ Login Through UI
     [Documentation]    Navigates to Sign In and submits email and password.
     [Arguments]    ${email}    ${password}
     Navigate To Sign In Page
+    Submit Login Credentials    ${email}    ${password}
+
+Submit Login Credentials
+    [Documentation]    Fills email and password directly on the login form and submits.
+    [Arguments]    ${email}    ${password}
     Wait For Elements State    ${LOGIN_EMAIL_INPUT}    visible
     Fill Text    ${LOGIN_EMAIL_INPUT}    ${email}
     Fill Secret    ${LOGIN_PASSWORD_INPUT}    $password
@@ -29,7 +34,8 @@ Inject Auth Token And Reload
     Go To    ${UI_BASE_URL}/account
     ${hydrated}=    Run Keyword And Return Status    Wait For Elements State    [data-test="nav-menu"]    visible    timeout=10s
     IF    not $hydrated and $user_payload != $NONE
-        Login Through UI    ${user_payload}[email]    ${user_payload}[password]
+        Go To    ${UI_BASE_URL}/auth/login
+        Submit Login Credentials    ${user_payload}[email]    ${user_payload}[password]
     END
     Verify User Is Logged In
     Go To    ${UI_BASE_URL}
