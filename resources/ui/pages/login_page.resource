@@ -23,11 +23,12 @@ Login Through UI
     Click    ${LOGIN_SUBMIT_BTN}
 
 Inject Auth Token And Reload
-    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token and reloads.
+    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token and hydrates auth state.
     [Arguments]    ${access_token}
     Evaluate JavaScript    ${NONE}    window.localStorage.setItem('auth-token', '${access_token}')
-    Reload
+    Go To    ${UI_BASE_URL}/account
     Verify User Is Logged In
+    Go To    ${UI_BASE_URL}
 
 Verify Login Error Message Is Displayed
     [Documentation]    Asserts that the invalid credentials error alert is visible.
