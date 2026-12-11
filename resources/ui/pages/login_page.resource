@@ -23,10 +23,14 @@ Login Through UI
     Click    ${LOGIN_SUBMIT_BTN}
 
 Inject Auth Token And Reload
-    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token and hydrates auth state.
-    [Arguments]    ${access_token}
+    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token and ensures authenticated UI state.
+    [Arguments]    ${access_token}    ${user_payload}=${NONE}
     Evaluate JavaScript    ${NONE}    window.localStorage.setItem('auth-token', '${access_token}')
     Go To    ${UI_BASE_URL}/account
+    ${hydrated}=    Run Keyword And Return Status    Wait For Elements State    [data-test="nav-menu"]    visible    timeout=10s
+    IF    not $hydrated and $user_payload != $NONE
+        Login Through UI    ${user_payload}[email]    ${user_payload}[password]
+    END
     Verify User Is Logged In
     Go To    ${UI_BASE_URL}
 

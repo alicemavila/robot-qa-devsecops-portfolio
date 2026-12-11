@@ -24,7 +24,7 @@ Complete Purchase Flow With API Seeded User
     ${user_payload}=    Generate Unique User Payload
     ${auth_data}=    Register And Authenticate User    ${user_payload}
     ${product}=    Find First In-Stock Product
-    Inject Auth Token And Reload    ${auth_data}[access_token]
+    Inject Auth Token And Reload    ${auth_data}[access_token]    ${user_payload}
     Search Product In Catalog    ${product}[name]
     Select First Product From Results
     Verify Product Details Are Displayed    ${product}[name]
