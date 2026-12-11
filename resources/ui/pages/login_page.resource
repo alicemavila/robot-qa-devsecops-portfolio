@@ -23,12 +23,12 @@ Login Through UI
     Click    ${LOGIN_SUBMIT_BTN}
 
 Inject Auth Token And Reload
-    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token and ensures authenticated UI state.
+    [Documentation]    Seeds the browser localStorage with an API-obtained JWT token before Angular bootstraps.
     [Arguments]    ${access_token}    ${user_payload}=${NONE}
-    Evaluate JavaScript    ${NONE}    window.localStorage.setItem('auth-token', '${access_token}')
-    Reload
-    ${hydrated}=    Run Keyword And Return Status    Wait For Elements State    [data-test="nav-menu"]    visible    timeout=10s
-    IF    not $hydrated and $user_payload != $NONE
+    Add Init Script    window.localStorage.setItem('auth-token', '${access_token}');
+    New Page    ${UI_BASE_URL}    wait_until=domcontentloaded
+    ${hydrated}=    Run Keyword And Return Status    Wait For Elements State    [data-test="nav-menu"]    visible    timeout=15s
+    IF    not ${hydrated} and $user_payload != $NONE
         Login Through UI    ${user_payload}[email]    ${user_payload}[password]
     END
     Verify User Is Logged In
