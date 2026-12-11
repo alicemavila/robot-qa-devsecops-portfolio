@@ -52,4 +52,3 @@ Redirect Anonymous User From Protected Account Route
     [Tags]    e2e    security    negative
     Go To    ${UI_BASE_URL}/account    wait_until=domcontentloaded
     Wait For Condition    Url    contains    /auth/login
-
